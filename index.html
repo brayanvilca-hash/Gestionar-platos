@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>VulcaCalc Pro - Diseño de Empalmes, Platos y Vigas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='48' height='8' rx='2' fill='%23f59e0b'/%3E%3Crect x='14' y='18' width='6' height='28' fill='%2394a3b8'/%3E%3Crect x='44' y='18' width='6' height='28' fill='%2394a3b8'/%3E%3Crect x='12' y='24' width='40' height='6' rx='1' fill='%23ef4444'/%3E%3Crect x='6' y='30' width='52' height='4' fill='%231e293b'/%3E%3Crect x='12' y='34' width='40' height='6' rx='1' fill='%23ef4444'/%3E%3Crect x='8' y='46' width='48' height='8' rx='2' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      letter-spacing: 0.4px;
+    }
+
+    .brand span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 0.9rem;
+      padding: 0.8rem;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+
+    .card h2 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sub-title {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0.45rem 0 0.3rem;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.18rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .formula-box {
+      background: rgba(15, 23, 42, 0.9);
+      border-left: 4px solid var(--primary);
+      padding: 0.55rem;
+      border-radius: 6px;
+      margin-top: 0.45rem;
+    }
+
+    .formula-math {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      color: #fde68a;
+      margin-bottom: 0.3rem;
+    }
+
+    .formula-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .formula-details strong {
+      color: var(--text-main);
+    }
+
+    .btn {
+      padding: 0.48rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #000; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #334155; color: #fff; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-success { background: var(--success); color: #022c22; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.32rem 0.55rem; font-size: 0.74rem; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-top: 0.4rem;
+    }
+
+    /* Recomendaciones */
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .rec-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-left: 4px solid var(--success);
+      border-radius: 7px;
+      padding: 0.6rem;
+      font-size: 0.78rem;
+    }
+
+    .rec-card.mixed { border-left-color: var(--purple); }
+    .rec-card.horiz { border-left-color: var(--accent); }
+
+    .rec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.3rem;
+      gap: 0.4rem;
+    }
+
+    .rec-title {
+      font-weight: 700;
+      color: #f8fafc;
+      font-size: 0.82rem;
+    }
+
+    .rec-meta {
+      color: #cbd5e1;
+      line-height: 1.35;
+      margin-bottom: 0.4rem;
+    }
+
+    .rec-bite {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Almacén de Platos */
+    .saved-list {
+      margin-top: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.55rem;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      gap: 0.3rem;
+    }
+
+    .saved-item-info small {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.7rem;
+    }
+
+    .saved-item-actions {
+      display: flex;
+      gap: 0.28rem;
+      flex-shrink: 0;
+    }
+
+    /* Resultados de Vigas */
+    .beam-results {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 0.6rem;
+      border-radius: 6px;
+      margin-top: 0.45rem;
+      font-size: 0.79rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .res-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .beam-rec-badge {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      padding: 0.4rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.77rem;
+      margin-top: 0.25rem;
+    }
+
+    .warning-text {
+      color: #f87171;
+      font-size: 0.75rem;
+      margin-top: 0.2rem;
+      font-weight: 600;
+    }
+
+    /* Workspace & Fullscreen */
+    .workspace {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 480px;
+      position: relative;
+    }
+
+    .workspace.fullscreen-active {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .workspace-toolbar {
+      padding: 0.55rem 0.8rem;
+      background: #020617;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-label {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b1120;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      background: #111827;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .workspace-footer {
+      padding: 0.45rem 0.8rem;
+      background: #020617;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .author-footer {
+      text-align: right;
+      padding: 0.35rem 1rem 0.6rem;
+      font-size: 0.68rem;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" width="40" height="40">
+        <rect x="6" y="8" width="52" height="8" rx="2" fill="#f59e0b" />
+        <rect x="14" y="16" width="6" height="32" fill="#94a3b8" />
+        <rect x="44" y="16" width="6" height="32" fill="#94a3b8" />
+        <rect x="10" y="21" width="44" height="7" rx="1.5" fill="#ef4444" />
+        <rect x="2" y="29" width="60" height="6" rx="1" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="10" y="36" width="44" height="7" rx="1.5" fill="#ef4444" />
+        <rect x="6" y="48" width="52" height="8" rx="2" fill="#f59e0b" />
+      </svg>
+      <div>
+        <h1>VulcaCalc Pro</h1>
+        <span>Cálculo de Platos, Distribución Inteligente y Vigas Almex</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnRecalculateAll" class="btn btn-primary">Recomendar Distribución</button>
+      <button id="btnClearCanvas" class="btn btn-secondary">Limpiar Faja</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <!-- 1. PARÁMETROS DE FAJA -->
+      <section class="card">
+        <h2>1. Datos de Faja y Mordida Mínima</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Tipo de Faja</label>
+            <select id="beltType">
+              <option value="lona">Lona (100 psi)</option>
+              <option value="cable">Cable Acero (200 psi)</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Ancho de Faja (")</label>
+            <input type="number" id="beltWidth" value="72" step="1" min="12" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Ángulo de Corte (°)</label>
+            <input type="number" id="spliceAngle" value="22" step="1" min="0" max="45" />
+          </div>
+          <div class="field">
+            <label>Largo Empalme (")</label>
+            <input type="number" id="spliceLength" value="48" step="1" min="6" />
+          </div>
+        </div>
+
+        <div class="sub-title">Mordida Mínima Requerida (") - Puede morder más</div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Borde Sup.</label>
+            <input type="number" id="biteTop" value="4" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Borde Inf.</label>
+            <input type="number" id="biteBottom" value="4" step="0.5" />
+          </div>
+          <div class="field">
+            <label>Costados</label>
+            <input type="number" id="biteSide" value="4" step="0.5" />
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-math" id="formulaDisplay">
+            (72" + 4" + 4") / cos(22°) = <strong>86.3"</strong>
+          </div>
+          <div class="formula-details">
+            <span>B mín. (bies): <strong id="reqPlateLength">86.3"</strong></span>
+            <span>A mín. (largo): <strong id="reqTotalWidth">56.0"</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RECOMENDACIONES AUTOMÁTICAS -->
+      <section class="card">
+        <h2>
+          <span>2. Formas y Distribución Recomendada</span>
+        </h2>
+        <div style="font-size: 0.74rem; color: #94a3b8; margin-bottom: 0.4rem;">
+          Evalúa tu almacén buscando cubrir el mínimo de mordida (o más) en forma vertical, horizontal o mixta (rompecabezas):
+        </div>
+        <div id="recommendationsList" class="rec-list"></div>
+      </section>
+
+      <!-- 3. ALMACÉN DE PLATOS (MEDIDAS A Y B) -->
+      <section class="card">
+        <h2>
+          <span>3. Almacén de Platos (Medidas A x B)</span>
+          <button id="btnResetWarehouse" class="btn btn-sm btn-secondary" title="Restaurar lista Almex + Cuaderno">Restaurar</button>
+        </h2>
+        <div class="grid-3">
+          <div class="field">
+            <label>Medida A (")</label>
+            <input type="number" id="newPlateA" value="28" step="1" min="4" />
+          </div>
+          <div class="field">
+            <label>Medida B (")</label>
+            <input type="number" id="newPlateB" value="86" step="1" min="10" />
+          </div>
+          <div class="field">
+            <label>Stock Cant.</label>
+            <input type="number" id="newPlateQty" value="4" step="1" min="1" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btnSavePlate" class="btn btn-success">+ Guardar en Almacén</button>
+          <button id="btnAddSingle" class="btn btn-outline">+ Poner 1 en Faja</button>
+        </div>
+
+        <div id="savedPlatesList" class="saved-list"></div>
+      </section>
+
+      <!-- 4. CÁLCULO DE VIGAS ALMEX Y PERNOS -->
+      <section class="card">
+        <h2>4. Vigas Recomendadas y Pernos</h2>
+        <div id="beamAutoRecommendation" class="beam-rec-badge">
+          Calculando viga Almex recomendada...
+        </div>
+
+        <div class="grid-2" style="margin-top: 0.5rem;">
+          <div class="field">
+            <label>Perfil / Ancho Viga Z (")</label>
+            <select id="beamProfileSelect">
+              <option value="6|EA">EA - Ancho 6" (7" total) - Lona</option>
+              <option value="6|EAX">EAX - Ancho 6" (7" total) - Reforzada</option>
+              <option value="6|EB">EB - Ancho 6" - Cable 200 psi</option>
+              <option value="6.5|EC">EC - Ancho 6.5" - Pesada</option>
+              <option value="6.5|E380">E380 - Ancho 6.5" - Extra Pesada</option>
+              <option value="4|CUSTOM">Viga Estándar 4"</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Largo de Viga (")</label>
+            <input type="number" id="beamLength" value="98" step="1" min="12" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Sep. Esquina (")</label>
+            <input type="number" id="beamCornerGap" value="1" step="0.25" min="0" />
+          </div>
+          <div class="field">
+            <label>Sep. libre entre Vigas (")</label>
+            <input type="number" id="beamSpacing" value="6" step="0.5" min="0" />
+          </div>
+        </div>
+
+        <div class="beam-results">
+          <div class="res-item">
+            <span>Cobertura total de platos (A):</span>
+            <strong id="totalPlatenSpan">0"</strong>
+          </div>
+          <div class="res-item">
+            <span>Cantidad de Vigas (Par Sup/Inf):</span>
+            <strong id="beamCountResult">0 juegos (0 vigas)</strong>
+          </div>
+          <div class="res-item">
+            <span>Holgura p/ pernos por lado:</span>
+            <strong id="boltClearanceResult">-</strong>
+          </div>
+          <div id="beamWarning" class="warning-text"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ÁREA CENTRAL: LIENZO INTERACTIVO CON ZOOM Y PANTALLA COMPLETA -->
+    <section class="workspace" id="workspaceContainer">
+      <div class="workspace-toolbar">
+        <div class="toolbar-group">
+          <button id="btnZoomOut" class="btn btn-sm btn-secondary" title="Alejar">Zoom -</button>
+          <span id="zoomLabel" style="font-size: 0.76rem; color: #38bdf8; min-width: 42px; text-align: center;">100%</span>
+          <button id="btnZoomIn" class="btn btn-sm btn-secondary" title="Acercar">Zoom +</button>
+          <button id="btnResetView" class="btn btn-sm btn-secondary" title="Centrar Vista">Centrar</button>
+          <button id="btnFullscreen" class="btn btn-sm btn-primary">Pantalla Completa</button>
+        </div>
+
+        <div class="toolbar-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="showBeamsToggle" checked /> Vigas
+          </label>
+          <button id="btnRotateSelected" class="btn btn-sm btn-outline">Girar 90°</button>
+          <button id="btnDeleteSelected" class="btn btn-sm btn-danger">Quitar</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="vulcaCanvas" width="1000" height="650"></canvas>
+      </div>
+
+      <div class="workspace-footer">
+        <div id="selectionStatus">Toca un plato para moverlo o girarlo. Arrastra el fondo para desplazar vista.</div>
+        <div>1 cuadrito = <strong>2"</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="author-footer">
+    Desarrollado por Josue Vilca Huarca
+  </footer>
+
+  <script>
+    const BASE_PX_PER_INCH = 4;
+    const canvas = document.getElementById('vulcaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Almacén inicial con medidas de tu cuaderno + modelos estándar Shaw Almex SVP (A x B)
+    const DEFAULT_WAREHOUSE = [
+      { id: 101, a: 23, b: 90, qty: 4, tag: 'Cuaderno CV' },
+      { id: 102, a: 45, b: 74, qty: 4, tag: 'Cuaderno CV' },
+      { id: 103, a: 30, b: 97, qty: 2, tag: 'Cuaderno CV' },
+      { id: 104, a: 28, b: 97, qty: 4, tag: 'SVP 2897' },
+      { id: 105, a: 28, b: 86, qty: 4, tag: 'SVP 2886' },
+      { id: 106, a: 33, b: 86, qty: 4, tag: 'SVP 3386' },
+      { id: 107, a: 37, b: 86, qty: 4, tag: 'SVP 3786' },
+      { id: 108, a: 19, b: 84, qty: 4, tag: 'SVP 1984' },
+      { id: 109, a: 42, b: 73, qty: 4, tag: 'SVP 4273' },
+      { id: 110, a: 44, b: 71, qty: 4, tag: 'SVP 4471' },
+      { id: 111, a: 36, b: 71, qty: 4, tag: 'SVP 3671' },
+      { id: 112, a: 33, b: 71, qty: 4, tag: 'SVP 3371' },
+      { id: 113, a: 28, b: 71, qty: 4, tag: 'SVP 2871' },
+      { id: 114, a: 24, b: 69, qty: 4, tag: 'SVP 2469' },
+      { id: 115, a: 40, b: 68, qty: 4, tag: 'SVP 4068' },
+      { id: 116, a: 36, b: 65, qty: 4, tag: 'SVP 3665' },
+      { id: 117, a: 33, b: 65, qty: 4, tag: 'SVP 3365' },
+      { id: 118, a: 28, b: 62, qty: 4, tag: 'SVP 2862' },
+      { id: 119, a: 45, b: 58, qty: 4, tag: 'SVP 4558' },
+      { id: 120, a: 37, b: 58, qty: 4, tag: 'SVP 3758' },
+      { id: 121, a: 33, b: 58, qty: 4, tag: 'SVP 3358' },
+      { id: 122, a: 26, b: 58, qty: 4, ta
